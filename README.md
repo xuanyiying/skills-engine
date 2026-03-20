@@ -1,120 +1,30 @@
-# Skills Engine 使用文档
+# Skills Engine
 
-## 概述
+一个模块化的 AI Agent 技能管理系统，支持加载、注册、执行和卸载各种技能（Skills）。
 
-Skills Engine 是一个模块化的技能管理系统，用于加载、注册、执行和卸载各种技能（Skills）。它设计用于扩展 AI Agent 的能力，使其能够在特定领域提供专业的帮助。
+[English](./README.md) | 中文
 
-## 架构设计
+## 特性
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     Skills Engine（技能引擎）                     │
-├─────────────────────────────────────────────────────────────────┤
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
-│  │   Loader     │  │   Registry   │  │   Executor   │          │
-│  │  （加载器）   │  │  （注册中心） │  │  （执行器）   │          │
-│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘          │
-│         │                 │                 │                   │
-│         ▼                 ▼                 ▼                   │
-│  ┌──────────────────────────────────────────────────────┐      │
-│  │              Skill Store（技能存储）                   │      │
-│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐    │      │
-│  │  │ Skill A │ │ Skill B │ │ Skill C │ │ Skill D │    │      │
-│  │  └─────────┘ └─────────┘ └─────────┘ └─────────┘    │      │
-│  └──────────────────────────────────────────────────────┘      │
-│         │                 │                 │                   │
-│         ▼                 ▼                 ▼                   │
-│  ┌──────────────────────────────────────────────────────┐      │
-│  │              Event Bus（事件总线）                     │      │
-│  │   loaded │ registered │ executed │ failed │ unloaded │      │
-│  └──────────────────────────────────────────────────────┘      │
-└─────────────────────────────────────────────────────────────────┘
+- **多格式支持** - 支持从 Markdown、YAML、JSON 文件加载 Skill 定义
+- **生命周期管理** - 完整的 Skill 注册、激活、禁用、卸载流程
+- **工具执行引擎** - 支持缓存、超时、并发控制的工具执行
+- **事件驱动** - 发布/订阅 Skill 生命周期事件
+- **热重载** - 支持文件变更自动重载
+- **依赖管理** - Skill 之间的依赖关系管理
+- **NestJS 集成** - 提供完整的 NestJS 模块支持
+
+## 安装
+
+```bash
+npm install skills-engine
 ```
 
-## 核心组件
+或从 GitHub 安装：
 
-### 1. SkillLoader（加载器）
-
-负责从各种来源加载 Skill 定义：
-
-- **FileSkillLoader** - 从文件系统加载（支持 Markdown、YAML、JSON）
-- 可扩展的接口设计，支持自定义加载器
-
-**支持的文件格式：**
-
-```markdown
-# Skill Name
-
-## id
-skill-id
-
-## description
-Skill 描述
-
-## systemPrompt
-系统提示词...
-
-## tools
-### tool-name
-**Description:** 工具描述
-
-```yaml
-type: object
-properties:
-  param1:
-    type: string
-    description: 参数描述
+```bash
+npm install github:xuanyiying/skills-engine
 ```
-
-## examples
-#### Input:
-example input
-
-#### Output:
-example output
-```
-
-### 2. SkillRegistry（注册中心）
-
-管理 Skill 的生命周期：
-
-- **注册** - 将 Skill 添加到管理系统
-- **激活** - 使 Skill 可用
-- **禁用** - 临时禁用 Skill
-- **卸载** - 移除 Skill
-- **查询** - 按 ID、工具名、标签等查找 Skill
-
-### 3. SkillExecutor（执行器）
-
-负责执行 Skill 中的工具：
-
-- 单工具执行
-- 批量执行（带并发控制）
-- 执行缓存
-- 超时控制
-- 错误处理
-
-### 4. SkillEventBus（事件总线）
-
-发布/订阅 Skill 生命周期事件：
-
-- `skill:loaded` - Skill 加载完成
-- `skill:registered` - Skill 注册完成
-- `skill:activated` - Skill 激活
-- `skill:disabled` - Skill 禁用
-- `skill:executed` - Skill 执行完成
-- `skill:failed` - Skill 执行失败
-- `skill:unloaded` - Skill 卸载
-- `skill:reloaded` - Skill 热重载
-
-### 5. SkillManager（管理器）
-
-整合所有组件，提供统一的接口：
-
-- 统一的生命周期管理
-- 热重载支持
-- 依赖管理
-- 配置管理
 
 ## 快速开始
 
@@ -122,7 +32,7 @@ example output
 
 ```typescript
 import { Module } from '@nestjs/common';
-import { SkillsEngineModule } from './skills-engine';
+import { SkillsEngineModule } from 'skills-engine';
 
 @Module({
   imports: [
@@ -181,7 +91,7 @@ properties:
 ### 3. 加载和使用 Skill
 
 ```typescript
-import { SkillManager } from './skills-engine';
+import { SkillManager } from 'skills-engine';
 
 @Injectable()
 export class MyService {
@@ -191,7 +101,7 @@ export class MyService {
     // 加载目录中的所有 Skills
     await this.skillManager.loadFromDirectory();
 
-    // 或者加载单个 Skill
+    // 或加载单个 Skill
     await this.skillManager.loadFromFile('./skills/api-design.yaml');
   }
 
@@ -210,7 +120,7 @@ export class MyService {
 ### 4. 实现工具逻辑
 
 ```typescript
-import { ToolImplementation } from './skills-engine';
+import { ToolImplementation } from 'skills-engine';
 
 // 创建工具实现
 const designEndpointTool: ToolImplementation = async (params, context) => {
@@ -240,7 +150,7 @@ await skillManager.register(skillDefinition, tools);
 ### 5. 订阅事件
 
 ```typescript
-import { SkillEventType } from './skills-engine';
+import { SkillEventType } from 'skills-engine';
 
 @Injectable()
 export class MonitoringService implements OnModuleInit {
@@ -263,6 +173,42 @@ export class MonitoringService implements OnModuleInit {
 }
 ```
 
+## 架构设计
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     Skills Engine                                │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
+│  │   Loader     │  │   Registry   │  │   Executor   │          │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘          │
+│         │                 │                 │                   │
+│         ▼                 ▼                 ▼                   │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │              Skill Store                              │      │
+│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐      │      │
+│  │  │ Skill A │ │ Skill B │ │ Skill C │ │ Skill D │      │      │
+│  │  └─────────┘ └─────────┘ └─────────┘ └─────────┘      │      │
+│  └──────────────────────────────────────────────────────┘      │
+│         │                 │                 │                   │
+│         ▼                 ▼                 ▼                   │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │              Event Bus                                 │      │
+│  │   loaded │ registered │ executed │ failed │ unloaded │      │
+│  └──────────────────────────────────────────────────────┘      │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+## 核心组件
+
+| 组件 | 描述 |
+|------|------|
+| **SkillLoader** | 从文件加载 Skill 定义（支持 .md/.yaml/.json） |
+| **SkillRegistry** | 管理 Skill 的生命周期 |
+| **SkillExecutor** | 执行 Skill 中的工具调用 |
+| **SkillEventBus** | 发布/订阅 Skill 事件 |
+| **SkillManager** | 整合所有组件，提供统一 API |
+
 ## API 参考
 
 ### SkillManager
@@ -281,27 +227,20 @@ export class MonitoringService implements OnModuleInit {
 | `getStats()` | 获取统计信息 |
 | `onEvent(type, listener)` | 订阅事件 |
 
-### SkillRegistry
+### SkillEventType
 
-| 方法 | 描述 |
-|------|------|
-| `register(definition, tools?)` | 注册 Skill |
-| `activate(id)` | 激活 Skill |
-| `disable(id)` | 禁用 Skill |
-| `unregister(id)` | 卸载 Skill |
-| `get(id)` | 获取 Skill |
-| `has(id)` | 检查是否存在 |
-| `findByToolName(name)` | 通过工具名查找 |
-| `getStats()` | 获取统计信息 |
-
-### SkillExecutor
-
-| 方法 | 描述 |
-|------|------|
-| `executeTool(name, params, context?)` | 执行工具 |
-| `executeTools(executions, context?)` | 批量执行 |
-| `cancelExecution(id)` | 取消执行 |
-| `clearCache()` | 清空缓存 |
+```typescript
+enum SkillEventType {
+  LOADED = 'skill:loaded',
+  REGISTERED = 'skill:registered',
+  ACTIVATED = 'skill:activated',
+  DISABLED = 'skill:disabled',
+  EXECUTED = 'skill:executed',
+  FAILED = 'skill:failed',
+  UNLOADED = 'skill:unloaded',
+  RELOADED = 'skill:reloaded',
+}
+```
 
 ## 配置选项
 
@@ -333,19 +272,23 @@ interface SkillsEngineConfig {
 ## 文件结构
 
 ```
-src/skills-engine/
-├── types.ts                      # 类型定义
+src/
+├── types.ts                      # 核心类型定义
 ├── index.ts                       # 统一导出
 ├── skills-engine.module.ts        # NestJS 模块
 ├── events/
 │   └── skill-event-bus.ts         # 事件总线
 ├── executor/
-│   └── skill-executor.ts          # 执行器
+│   └── skill-executor.ts           # 执行器
 ├── loaders/
 │   ├── skill-loader.interface.ts  # 加载器接口
 │   └── file-skill-loader.ts       # 文件加载器
 ├── manager/
-│   └── skill-manager.ts           # 管理器
+│   └── skill-manager.ts            # 管理器
 └── registry/
     └── skill-registry.ts          # 注册中心
 ```
+
+## License
+
+MIT
