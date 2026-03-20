@@ -1,34 +1,34 @@
 # Skills Engine
 
-一个模块化的 AI Agent 技能管理系统，支持加载、注册、执行和卸载各种技能（Skills）。
+A modular skill management system for AI Agents, supporting loading, registering, executing, and unloading various skills.
 
-[English](./README.md) | 中文
+[English](./README.md) | [中文](./README_zh.md)
 
-## 特性
+## Features
 
-- **多格式支持** - 支持从 Markdown、YAML、JSON 文件加载 Skill 定义
-- **生命周期管理** - 完整的 Skill 注册、激活、禁用、卸载流程
-- **工具执行引擎** - 支持缓存、超时、并发控制的工具执行
-- **事件驱动** - 发布/订阅 Skill 生命周期事件
-- **热重载** - 支持文件变更自动重载
-- **依赖管理** - Skill 之间的依赖关系管理
-- **NestJS 集成** - 提供完整的 NestJS 模块支持
+- **Multi-format Support** - Load Skill definitions from Markdown, YAML, JSON files
+- **Lifecycle Management** - Complete Skill lifecycle: register, activate, disable, unload
+- **Tool Execution Engine** - Tool execution with caching, timeout, and concurrency control
+- **Event-Driven** - Publish/subscribe Skill lifecycle events
+- **Hot Reload** - Automatic reload on file changes
+- **Dependency Management** - Manage dependencies between Skills
+- **NestJS Integration** - Complete NestJS module support
 
-## 安装
+## Installation
 
 ```bash
 npm install skills-engine
 ```
 
-或从 GitHub 安装：
+Or install from GitHub:
 
 ```bash
 npm install github:xuanyiying/skills-engine
 ```
 
-## 快速开始
+## Quick Start
 
-### 1. 在 NestJS 中注册模块
+### 1. Register Module in NestJS
 
 ```typescript
 import { Module } from '@nestjs/common';
@@ -51,7 +51,7 @@ import { SkillsEngineModule } from 'skills-engine';
 export class AppModule {}
 ```
 
-### 2. 创建 Skill 文件
+### 2. Create Skill File
 
 **skills/api-design.md:**
 
@@ -62,22 +62,22 @@ export class AppModule {}
 api-design
 
 ## description
-RESTful API 设计最佳实践
+RESTful API design best practices
 
 ## systemPrompt
-你是一位 API 设计专家...
+You are an API design expert...
 
 ## tools
 ### design-endpoint
 
-**Description:** 设计新的 API 端点
+**Description:** Design new API endpoints
 
 ```yaml
 type: object
 properties:
   resource:
     type: string
-    description: 资源名称
+    description: Resource name
 ```
 
 ## examples
@@ -88,7 +88,7 @@ properties:
 {"endpoints": [...]}
 ```
 
-### 3. 加载和使用 Skill
+### 3. Load and Use Skill
 
 ```typescript
 import { SkillManager } from 'skills-engine';
@@ -98,15 +98,15 @@ export class MyService {
   constructor(private skillManager: SkillManager) {}
 
   async onModuleInit() {
-    // 加载目录中的所有 Skills
+    // Load all Skills from directory
     await this.skillManager.loadFromDirectory();
 
-    // 或加载单个 Skill
+    // Or load a single Skill
     await this.skillManager.loadFromFile('./skills/api-design.yaml');
   }
 
   async executeSkill() {
-    // 执行工具
+    // Execute tool
     const result = await this.skillManager.executeTool('design-endpoint', {
       resource: 'users',
       operations: ['create', 'read'],
@@ -117,12 +117,12 @@ export class MyService {
 }
 ```
 
-### 4. 实现工具逻辑
+### 4. Implement Tool Logic
 
 ```typescript
 import { ToolImplementation } from 'skills-engine';
 
-// 创建工具实现
+// Create tool implementation
 const designEndpointTool: ToolImplementation = async (params, context) => {
   const { resource, operations } = params;
 
@@ -140,14 +140,14 @@ const designEndpointTool: ToolImplementation = async (params, context) => {
   return { endpoints };
 };
 
-// 注册时提供实现
+// Register with implementations
 const tools = new Map();
 tools.set('design-endpoint', designEndpointTool);
 
 await skillManager.register(skillDefinition, tools);
 ```
 
-### 5. 订阅事件
+### 5. Subscribe to Events
 
 ```typescript
 import { SkillEventType } from 'skills-engine';
@@ -157,7 +157,7 @@ export class MonitoringService implements OnModuleInit {
   constructor(private skillManager: SkillManager) {}
 
   onModuleInit() {
-    // 订阅所有执行事件
+    // Subscribe to all execution events
     const unsubscribe = this.skillManager.onEvent(
       SkillEventType.EXECUTED,
       (event) => {
@@ -165,7 +165,7 @@ export class MonitoringService implements OnModuleInit {
       },
     );
 
-    // 订阅错误事件
+    // Subscribe to error events
     this.skillManager.onEvent(SkillEventType.FAILED, (event) => {
       console.error(`Skill ${event.skillId} failed`, event.error);
     });
@@ -173,7 +173,7 @@ export class MonitoringService implements OnModuleInit {
 }
 ```
 
-## 架构设计
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -199,33 +199,33 @@ export class MonitoringService implements OnModuleInit {
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-## 核心组件
+## Core Components
 
-| 组件 | 描述 |
-|------|------|
-| **SkillLoader** | 从文件加载 Skill 定义（支持 .md/.yaml/.json） |
-| **SkillRegistry** | 管理 Skill 的生命周期 |
-| **SkillExecutor** | 执行 Skill 中的工具调用 |
-| **SkillEventBus** | 发布/订阅 Skill 事件 |
-| **SkillManager** | 整合所有组件，提供统一 API |
+| Component | Description |
+|-----------|-------------|
+| **SkillLoader** | Load Skill definitions from files (.md/.yaml/.json) |
+| **SkillRegistry** | Manage Skill lifecycle |
+| **SkillExecutor** | Execute tools within Skills |
+| **SkillEventBus** | Publish/subscribe Skill events |
+| **SkillManager** | Integrate all components, provide unified API |
 
-## API 参考
+## API Reference
 
 ### SkillManager
 
-| 方法 | 描述 |
-|------|------|
-| `loadFromFile(path)` | 从文件加载 Skill |
-| `loadFromDirectory(dir?)` | 从目录批量加载 Skills |
-| `register(definition, tools?)` | 注册 Skill |
-| `reload(skillId)` | 热重载 Skill |
-| `unload(skillId)` | 卸载 Skill |
-| `executeTool(name, params)` | 执行工具 |
-| `getSkill(id)` | 获取 Skill |
-| `getAllSkills()` | 获取所有 Skills |
-| `filterSkills(filter)` | 过滤查询 |
-| `getStats()` | 获取统计信息 |
-| `onEvent(type, listener)` | 订阅事件 |
+| Method | Description |
+|--------|-------------|
+| `loadFromFile(path)` | Load Skill from file |
+| `loadFromDirectory(dir?)` | Load Skills from directory in batch |
+| `register(definition, tools?)` | Register Skill |
+| `reload(skillId)` | Hot reload Skill |
+| `unload(skillId)` | Unload Skill |
+| `executeTool(name, params)` | Execute tool |
+| `getSkill(id)` | Get Skill |
+| `getAllSkills()` | Get all Skills |
+| `filterSkills(filter)` | Filter Skills |
+| `getStats()` | Get statistics |
+| `onEvent(type, listener)` | Subscribe to events |
 
 ### SkillEventType
 
@@ -242,51 +242,51 @@ enum SkillEventType {
 }
 ```
 
-## 配置选项
+## Configuration Options
 
 ```typescript
 interface SkillsEngineConfig {
-  /** 默认 Skill 目录 */
+  /** Default Skills directory */
   defaultSkillsDir?: string;
 
-  /** 是否启用热重载 */
+  /** Enable hot reload */
   hotReload?: boolean;
 
-  /** 热重载检查间隔（毫秒） */
+  /** Hot reload check interval (ms) */
   hotReloadInterval?: number;
 
-  /** 最大并发执行数 */
+  /** Max concurrent executions */
   maxConcurrentExecutions?: number;
 
-  /** 默认执行超时（毫秒） */
+  /** Default execution timeout (ms) */
   defaultExecutionTimeout?: number;
 
-  /** 是否启用缓存 */
+  /** Enable caching */
   enableCache?: boolean;
 
-  /** 缓存 TTL（毫秒） */
+  /** Cache TTL (ms) */
   cacheTtl?: number;
 }
 ```
 
-## 文件结构
+## File Structure
 
 ```
 src/
-├── types.ts                      # 核心类型定义
-├── index.ts                       # 统一导出
-├── skills-engine.module.ts        # NestJS 模块
+├── types.ts                      # Core type definitions
+├── index.ts                       # Unified exports
+├── skills-engine.module.ts        # NestJS module
 ├── events/
-│   └── skill-event-bus.ts         # 事件总线
+│   └── skill-event-bus.ts         # Event bus
 ├── executor/
-│   └── skill-executor.ts           # 执行器
+│   └── skill-executor.ts          # Executor
 ├── loaders/
-│   ├── skill-loader.interface.ts  # 加载器接口
-│   └── file-skill-loader.ts       # 文件加载器
+│   ├── skill-loader.interface.ts  # Loader interface
+│   └── file-skill-loader.ts       # File loader
 ├── manager/
-│   └── skill-manager.ts            # 管理器
+│   └── skill-manager.ts            # Manager
 └── registry/
-    └── skill-registry.ts          # 注册中心
+    └── skill-registry.ts          # Registry
 ```
 
 ## License
